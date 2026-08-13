@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+const { pageTitle } = Astro.props;
+---
+
+<html lang="zh-cn">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator}>
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <Header />
+
+    <!-- 页面标题 -->
+    <h1>{pageTitle}</h1>
+
+    <!-- 页面内容插槽 -->
+    <main>
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- 菜单脚本 -->
+    <script is:inline>
+      if (typeof window !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', () => {
+          const hamburger = document.querySelector('.hamburger');
+          const navLinks = document.querySelector('.nav-links');
+          if (hamburger && navLinks) {
+            hamburger.addEventListener('click', () => {
+              navLinks.classList.toggle('expanded');
+            });
+          }
+        });
+      }
+    </script>
+
+    <!-- 页面切换动画 -->
+    <script>
+      import '../scripts/pageTransition.js';
+    </script>
+  </body>
+</html>

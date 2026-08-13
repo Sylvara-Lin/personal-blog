@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CharacterShowcase from "../components/CharacterShowcase.jsx";
+
+const pageTitle = "角色展示";
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <div class="show-container">
+    <!-- 页面标题 -->
+    <section class="page-header">
+      <h1 class="title">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        角色卡片展示
+      </h1>
+      <p class="subtitle">点击左侧卡片切换角色，拖动 / 滚轮缩放查看细节</p>
+    </section>
+
+    <CharacterShowcase client:only="preact" />
+  </div>
+</BaseLayout>
+
+<style>
+  .show-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 36px;
+    font-weight: 800;
+    margin: 0 0 1rem 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .title svg {
+    flex-shrink: 0;
+    color: #667eea;
+    -webkit-text-fill-color: #667eea;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: #718096;
+    margin: 0;
+  }
+
+  html.dark .subtitle {
+    color: #a0aec0;
+  }
+
+  @media (max-width: 768px) {
+    .show-container {
+      padding: 1rem;
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .title {
+      font-size: 28px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+    }
+  }
+</style>

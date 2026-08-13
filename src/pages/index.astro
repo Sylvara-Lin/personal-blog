@@ -1,0 +1,798 @@
+---
+import "../styles/global.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Greeting from "../components/Greeting";
+import Sakura from "../components/Sakura.jsx";
+import Live2DPersistent from "../components/Live2DPersistent.jsx";
+
+const allPosts = import.meta.glob("../pages/posts/*.md", { eager: true });
+const posts = Object.values(allPosts)
+  .map((post) => post.frontmatter)
+  .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+
+const pageTitle = "林子涵 の Blog";
+
+const postArray = Object.values(allPosts);
+
+// 获取所有标签并去重
+const tags = [
+  ...new Set(
+    postArray
+      .map((post: any) => {
+        const t = post.frontmatter.tags;
+        if (!t) return [];
+        return Array.isArray(t) ? t : [t];
+      })
+      .flat(),
+  ),
+];
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <Live2DPersistent client:only="preact" />
+
+  <!-- 欢迎页面 -->
+  <div class="splash-screen" id="splashScreen">
+    <!-- 粒子背景 -->
+    <div class="particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <div class="splash-content">
+      <div class="logo-animation">
+        <div class="logo-circle"></div>
+        <div class="logo-text">E</div>
+      </div>
+      <h1 class="welcome-title">
+        <span class="letter">W</span>
+        <span class="letter">e</span>
+        <span class="letter">l</span>
+        <span class="letter">c</span>
+        <span class="letter">o</span>
+        <span class="letter">m</span>
+        <span class="letter">e</span>
+        <span class="letter">&nbsp;</span>
+        <span class="letter">t</span>
+        <span class="letter">o</span>
+        <span class="letter">&nbsp;</span>
+        <span class="letter">E</span>
+        <span class="letter">l</span>
+        <span class="letter">e</span>
+        <span class="letter">g</span>
+        <span class="letter">y</span>
+      </h1>
+      <div class="subtitle">技术 · 分享 · 成长</div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-glow"></div>
+      </div>
+    </div>
+    <button class="skip-btn" id="skipBtn">
+      <span>跳过</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 主体内容 -->
+  <div class="main-content" id="mainContent" style="opacity: 0; display: none;">
+    <div class="layout-container">
+      <!-- 左边侧边栏：作者资料 -->
+      <aside class="sidebar fade-in">
+        <div class="author-card">
+          <img
+            src="/photos/new_avatar.jpg"
+            alt="作者头像"
+            class="author-avatar"
+          />
+          <div class="author-info">
+            <h3>林子涵</h3>
+            <p>AI / 量化 / 全栈开发</p>
+            <a href="https://github.com/Sylvara-Lin" target="_blank">🌟 GitHub</a>
+            <a
+              href="https://space.bilibili.com/437559763?spm_id_from=333.1007.0.0"
+              target="_blank">📺️ Bilibili</a
+            >
+            <a
+              href="https://blog.csdn.net/weixin_74177409?type=blog"
+              target="_blank">💻 CSDN</a
+            >
+          </div>
+        </div>
+
+        <!-- 标签毛玻璃区域 -->
+        <div
+          class="author-tags mt-4 p-3 rounded-xl bg-white/20 backdrop-blur-lg flex flex-wrap gap-2"
+        >
+          {
+            tags.map((tag) => (
+              <a href={`/tags/${tag}`} class="tag-item" key={tag}>
+                {tag}
+              </a>
+            ))
+          }
+        </div>
+      </aside>
+
+      <!-- 右边内容 -->
+      <div class="content-area">
+        <Greeting
+          client:load
+          messages={[
+            "Chiallo",
+            "Hallo",
+            "你好",
+            "こんにちは",
+            "Здравствыйте",
+            "안녕하세요",
+          ]}
+        />
+
+        <!-- 博客简介 -->
+        <section class="fade-in" style="animation-delay: 0.2s;">
+          <p>
+            该博客主要分享 <strong>计算机专业相关内容</strong>，包括：
+          </p>
+          <ul class="highlight-list">
+            <li>🏆 竞赛项目经验</li>
+            <li>💼 实习经历</li>
+            <li>🎓 保研与留学相关经验</li>
+            <li>📚 课程学习心得与学习技巧</li>
+            <li>🎯 大学常见的一些注意事项</li>
+          </ul>
+          <p>
+            如果觉得有用，希望能 follow 我的 <strong>GitHub</strong
+            >，真的很重要！拜托了 orz
+          </p>
+          <p>
+            另外，博客设有 <strong>树洞环节</strong
+            >，同学们可自由投稿或提问。投稿/提问请联系：
+            <a href="mailto:2815909063@qq.com" class="liquid-glass-link">
+              2815909063@qq.com
+            </a>
+          </p>
+        </section>
+
+        <!-- 最新文章 -->
+        <section
+          class="blog-section latest-posts fade-in"
+          style="animation-delay: 0.2s;"
+        >
+          <h3>📰 最新文章</h3>
+          <div class="scroll-wrapper">
+            <div class="scroll-content" id="scrollContent">
+              {
+                posts.map((post) => (
+                  <div class="scroll-item" key={post.url}>
+                    <span class="bullet">⭐</span>
+                    <a href={post.url} target="_blank">
+                      {post.title}
+                    </a>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+
+        <Sakura client:only="preact" count={30} />
+      </div>
+    </div>
+  </div>
+
+  <!-- 样式 -->
+  <style>
+    /* 半透明背景 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("/photos/index_bg.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.6;
+      z-index: -1;
+      filter: blur(2px);
+      transform: scale(1.02);
+    }
+
+    /* 欢迎页 */
+    .splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 1s ease-out;
+      overflow: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 粒子背景 */
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    .particle:nth-child(1) {
+      left: 10%;
+      animation-delay: 0s;
+      animation-duration: 12s;
+    }
+
+    .particle:nth-child(2) {
+      left: 20%;
+      animation-delay: 2s;
+      animation-duration: 14s;
+    }
+
+    .particle:nth-child(3) {
+      left: 30%;
+      animation-delay: 4s;
+      animation-duration: 16s;
+    }
+
+    .particle:nth-child(4) {
+      left: 40%;
+      animation-delay: 1s;
+      animation-duration: 13s;
+    }
+
+    .particle:nth-child(5) {
+      left: 50%;
+      animation-delay: 3s;
+      animation-duration: 15s;
+    }
+
+    .particle:nth-child(6) {
+      left: 60%;
+      animation-delay: 5s;
+      animation-duration: 11s;
+    }
+
+    .particle:nth-child(7) {
+      left: 70%;
+      animation-delay: 2.5s;
+      animation-duration: 14.5s;
+    }
+
+    .particle:nth-child(8) {
+      left: 80%;
+      animation-delay: 4.5s;
+      animation-duration: 12.5s;
+    }
+
+    .particle:nth-child(9) {
+      left: 85%;
+      animation-delay: 1.5s;
+      animation-duration: 13.5s;
+    }
+
+    .particle:nth-child(10) {
+      left: 15%;
+      animation-delay: 3.5s;
+      animation-duration: 15.5s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) scale(1);
+        opacity: 0;
+      }
+    }
+
+    .splash-content {
+      text-align: center;
+      color: white;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Logo动画 */
+    .logo-animation {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 2rem;
+      animation: logoAppear 1s ease-out;
+    }
+
+    @keyframes logoAppear {
+      0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    .logo-circle {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: rotate 3s linear infinite;
+    }
+
+    @keyframes rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    .logo-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      font-weight: 800;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .welcome-title {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      font-weight: 800;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      letter-spacing: 4px;
+    }
+
+    .letter {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: letterDrop 0.6s ease forwards;
+    }
+
+    .letter:nth-child(1) { animation-delay: 0.6s; }
+    .letter:nth-child(2) { animation-delay: 0.7s; }
+    .letter:nth-child(3) { animation-delay: 0.8s; }
+    .letter:nth-child(4) { animation-delay: 0.9s; }
+    .letter:nth-child(5) { animation-delay: 1.0s; }
+    .letter:nth-child(6) { animation-delay: 1.1s; }
+    .letter:nth-child(7) { animation-delay: 1.2s; }
+    .letter:nth-child(8) { animation-delay: 1.3s; }
+    .letter:nth-child(9) { animation-delay: 1.4s; }
+    .letter:nth-child(10) { animation-delay: 1.5s; }
+    .letter:nth-child(11) { animation-delay: 1.6s; }
+    .letter:nth-child(12) { animation-delay: 1.7s; }
+    .letter:nth-child(13) { animation-delay: 1.8s; }
+    .letter:nth-child(14) { animation-delay: 1.9s; }
+    .letter:nth-child(15) { animation-delay: 2.0s; }
+    .letter:nth-child(16) { animation-delay: 2.1s; }
+
+    @keyframes letterDrop {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) rotate(-10deg);
+      }
+      50% {
+        transform: translateY(-10px) rotate(5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 2.3s;
+      letter-spacing: 4px;
+      font-weight: 300;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    .progress-container {
+      position: relative;
+      width: 300px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: visible;
+      margin: 2rem auto;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 2.5s;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0.8));
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      position: relative;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+
+    .progress-glow {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      transform: translateY(-50%);
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+      filter: blur(10px);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% {
+        opacity: 0.5;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .skip-btn {
+      position: absolute;
+      bottom: 40px;
+      right: 40px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards 3s;
+    }
+
+    .skip-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateX(5px);
+    }
+
+    .skip-btn svg {
+      transition: transform 0.3s ease;
+    }
+
+    .skip-btn:hover svg {
+      transform: translateX(5px);
+    }
+
+    /* flex 主体 */
+    .layout-container {
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem;
+    }
+    .sidebar {
+      width: 220px;
+      min-width: 200px;
+    }
+
+    /* 作者卡片 */
+    .author-card {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      color: #000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.3s ease;
+    }
+    .author-card:hover {
+      transform: translateY(-5px);
+    }
+    .author-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+    }
+    .author-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .author-info h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .author-info p {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .author-info a {
+      text-decoration: none;
+      color: #7daaf7;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .author-info a:hover {
+      text-decoration: underline;
+    }
+
+    /*标签页相关*/
+    .author-tags {
+      margin-top: 1rem; /* 调整这里的数值即可增大或缩小间隔 */
+      /* 毛玻璃效果 */
+      background-color: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px); /* Safari 支持 */
+      border-radius: 1rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* 标签样式 */
+    .author-tags .tag-item {
+      padding: 0.3rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 9999px; /* 圆角 */
+      color: #1e40af; /* 蓝色文字 */
+      background-color: rgba(255, 255, 255, 0.5); /* 半透明背景 */
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .author-tags .tag-item:hover {
+      background-color: rgba(255, 255, 255, 0.5);
+      color: #0c4a6e;
+    }
+
+    html.dark .author-tags {
+      color: #fff;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    /*悬浮*/
+    */ .author-tags a {
+      transition: transform 0.3s ease; /* 平滑过渡效果 */
+    }
+
+    .author-tags a:hover {
+      transform: translateY(-5px); /* 悬停时上移 */
+    }
+    /* 夜间模式字体颜色 */
+    html.dark .author-card {
+      color: #fff;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .content-area {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.5); /* 提高透明度，白天模式 */
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    /* 夜间模式下，背景改为深色半透明 */
+    html.dark .content-area {
+      background: rgba(30, 30, 30, 0.5);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .layout-container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+    }
+
+    /* 最新文章滚动 */
+    .latest-posts {
+      margin: 2rem 0;
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      padding: 0.1rem 0;
+    }
+    .latest-posts .scroll-wrapper {
+      overflow: hidden;
+      width: 100%;
+    }
+    .latest-posts .scroll-content {
+      display: flex;
+      gap: 2rem;
+      white-space: nowrap;
+      animation: scroll-left 20s linear infinite;
+    }
+    .latest-posts .scroll-item {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      font-weight: 500;
+    }
+    .latest-posts .bullet {
+      margin-right: 0.5rem;
+      animation: bounce 1.5s infinite;
+    }
+
+    @keyframes bounce {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+    @keyframes scroll-left {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* 液态玻璃风格邮箱按钮 */
+    .liquid-glass-link {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      color: #4a5568;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.3s ease;
+    }
+
+    .liquid-glass-link:hover {
+      background: rgba(255, 255, 255, 0.32);
+      transform: translateY(-2px);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    html.dark .liquid-glass-link {
+      background: rgba(30, 30, 30, 0.35);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    html.dark .liquid-glass-link:hover {
+      background: rgba(30, 30, 30, 0.45);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+  </style>
+
+  <!-- 欢迎页逻辑 -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const splashScreen = document.getElementById("splashScreen");
+      const mainContent = document.getElementById("mainContent");
+      const progressBar = document.getElementById("progressBar");
+      const skipBtn = document.getElementById("skipBtn");
+      let progress = 0;
+
+      const progressInterval = setInterval(() => {
+        progress += 8;
+        progressBar.style.width = progress + "%";
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          enterSite();
+        }
+      }, 50);
+
+      skipBtn.addEventListener("click", () => {
+        clearInterval(progressInterval);
+        enterSite();
+      });
+      document.body.addEventListener("click", () => {
+        clearInterval(progressInterval);
+        enterSite();
+      });
+
+      function enterSite() {
+        splashScreen.style.opacity = "0";
+        setTimeout(() => {
+          splashScreen.style.display = "none";
+          mainContent.style.display = "block";
+          setTimeout(() => {
+            mainContent.style.opacity = "1";
+          }, 50);
+        }, 1000);
+      }
+    });
+  </script>
+</BaseLayout>
